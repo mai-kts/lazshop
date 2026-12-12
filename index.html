@@ -1,100 +1,278 @@
-function doGet() {
-  return HtmlService.createTemplateFromFile("index").evaluate()
-  .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-  .setTitle("LazShop V.1")
-  .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.3/font/bootstrap-icons.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.23/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.23/dist/sweetalert2.all.min.js"></script>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700;800&display=swap");
+.la-noto {
+  font-family: "Noto Sans Lao", sans-serif;
+}</style>
+  </head>
+  <body class="la-noto">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
 
-function onEdit() {  
-  var ss = SpreadsheetApp.getActiveSheet();
-  var cell = ss.getActiveCell();
-  var rowIndx = cell.getRowIndex();
-  var colIndx = cell.getColumnIndex();
-  var dateTimeCell = ss.getRange(rowIndx, 2);
-  var completedCell = ss.getRange(rowIndx,3);
-  var colVal = ss.getRange(rowIndx,8).getValue();// Column will change
+    <div class="container-fuild la-noto" style="background-color:#ededed">
+        <section class="min-vh-100 d-flex justify-content-center align-items-center">
+            <div class="card shadow rounded-4" style="width: 30rem;">
+                <div class="card-header bg-primary text-center text-white p-2 d-none">
+                    <h4 class="fw-bold">ສະແກນ QR Code ເລກຂົນສົ່ງ</h4>
+                </div>
+                <div class="card-body p-1">
+                   
+                        <div class="form-group m-2 p-2" id="dvCamera">
+                           <div id="reader"></div>
+                        </div>
 
-  if(rowIndx > 1){ //Do something if not Header row
-      if (colIndx == 8) {   
-        if(colVal=="Ordered"){
-          dateTimeCell.setValue(new Date()).setNumberFormat("dd/MM/YY");
-        }else if(colVal=="Completed" || colVal=="Canceled"){
-          completedCell.setValue(new Date()).setNumberFormat("dd/MM/YY");          
-        }     
+                        <div class="form-group m-1">                          
+                          <div class="input-group">
+                            <span class="input-group-text px-1"><i class="bi bi-cash"></i></span>
+                            <input type="text" id="txtShipPrice" class="form-control" title="ຄ່າຂົນສົ່ງ"><button onclick="showScan();" id="btnUpdate" class="btn btn-warning"><i class="bi bi-window-stack"></i></button>
+                          </div>
+                        </div>
+
+                        <div class="form-group m-1">                          
+                          <div class="input-group">
+                            <span class="input-group-text px-1"><i class="bi bi-person-fill"></i></span>
+                           <input type="text" id="txtCustomer" class="form-control" title="ລູກຄ້າ"><button onclick="copy('txtCustomer',this);" id="btnCustomer" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
+                          </div>
+                        </div>
+
+                        <div class="form-group m-1">
+                          <div class="input-group">
+                             <span class="input-group-text px-1"><i class="bi bi-receipt"></i></span>
+                            <input type="text" id="txtOrderID" class="form-control" title="ເລກຄໍາສັ່ງຊື້"><button onclick="copy('txtOrderID',this);" id="btnOrderID" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
+                          </div>
+                        </div>
+
+                        <div class="form-group m-1">                          
+                          <div class="input-group">
+                            <span class="input-group-text px-1"><i class="bi bi-truck"></i></span>
+                            <input type="text" id="txtShipID" class="form-control" title="ເລກຂົນສົ່ງ"><button onclick="copy('txtShipID',this);" id="btnShipID" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
+                          </div>
+                        </div>
+                        
+                        <div class="form-group m-1">                          
+                          <div class="input-group">
+                            <span class="input-group-text px-1"><i class="bi bi-cash-coin"></i></span>
+                            <input type="number" min="0" id="txtRealShipPrice" value="0" onchange="swtchPrice();" class="form-control" title="ຄ່າຂົນສົ່ງຕົວຈິງ">
+                            
+                            <div class="form-check form-switch fs-1 pl-2 d-flex justify-content-center">
+                              <input class="form-check-input my-auto" type="checkbox" role="switch" id="swtchShipPrice" onclick="swtchPrice();">
+                              <label class="form-check-label" for="swtchShipPrice"></label>
+                            </div>
+
+                            <button onclick="updateRealShipPrice();" id="btnUpdate" class="btn btn-warning w-25">
+                              <i class="bi bi-save fs-5"></i>
+                            </button>
+                          </div>
+                        </div>
+
+                        <div class="form-group m-1 p-1" id="dvRealShipPrice">
+                          <span id="RealShipPrice" class="fw-bold"></span>
+                        </div>
+                        <div class="form-group m-1 p-1 d-none" id="dvPrdInfo">
+                          <span id="prdInfo" class="fw-bold"></span>
+                        </div>
+
+                        <div class="form-group m-1 p-1 text-center d-none" id="dvLoading">                          
+                          <button class="btn btn-danger" type="button" disabled>
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            Loading...
+                          </button>                          
+                        </div>
+                        
+                        <div class="form-group m-1 p-1 text-center d-none" id="dvUpdateInfo">                          
+                          <span id="updateInfo" class="fw-bold"></span>
+                        </div>
+
+                        <div class="form-group m-1 p-1">
+                          <label>ສິນຄ້າ</label>
+                           <textarea id="txtProduct" class="form-control"></textarea>
+                        </div>
+
+                        <audio id="myAudio">
+                          <source src="https://docs.google.com/uc?export=download&id=17X-nBsNEZ8xVnHEkulkRUiM5GEHaYhVt" type="audio/mp3">
+                        </audio>
+                      
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script type="text/javascript">
+    function successAlert() {
+      Swal.fire({
+        icon: "success",
+        title: "ສະແກນ ສຳເລັດ",
+        timer: 1500,
+      });
+    }
+    var html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250});
+    function swtchPrice() {
+      if ($("#swtchShipPrice").is(":checked")) {
+        var val =  $("#txtRealShipPrice").val();
+        if(val <= 0 || val == ""){
+          $('#dvUpdateInfo').removeClass("d-none").addClass("text-danger");
+          $("#updateInfo").html("");
+          $("#updateInfo").html("<br>ກະລຸນາປ້ອນຄ່າຂົນສົ່ງ !");      
+          setTimeout(function(){
+            $('#dvUpdateInfo').addClass("d-none").removeClass("text-danger");
+            $("#updateInfo").html("");
+          },1000);
+
+          $('#swtchShipPrice').prop('checked', false);
+          $("#txtRealShipPrice").focus();
+        }else{
+
+          $('#dvUpdateInfo').removeClass("d-none").addClass("text-warning");
+          $("#updateInfo").html("");
+          $("#updateInfo").html("<br>ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນແລ້ວ !");      
+          setTimeout(function(){
+            $('#dvUpdateInfo').addClass("d-none").removeClass("text-warning");
+            $("#updateInfo").html("");
+          },1000);
+
+        }  
       }
-  } // end check Header row
-}
-
-function scanQRcode(dataInfo){
-  //shipId="KERPU0063271298";
-  var ss = SpreadsheetApp.openByUrl("https://docs.google.com/spreadsheets/d/1n0EtqLPEO59uC9nqQn03oWrJyP3vMOEYSVuFSwENj5g/edit#gid=676698352");
-  var ws = ss.getSheetByName("OrderInfo");
-  var data = ws.getRange(4,4,ws.getLastRow(),4).getValues();
-  var NewshipID = (dataInfo.shipId).toString().toLowerCase();
-  //var realShipPrice = dataInfo.realShipPrice;
-  
-  var shipIDList = data.map(function(r){return r[3].toString().toLowerCase();}); 
-  var posIndex = shipIDList.indexOf(NewshipID);
-
-  if(posIndex <= -1){ // if not exist just return empty 
-  return {cusName:"-", orderID:"-", prdName:"-", prdPrice:"-", shipPrice:"-"}
-   
- 
-  }else{ // Return Info
-
-    var rowNumber = posIndex ===-1 ? 0 : posIndex +4;
-    //update 
-    ws.getRange(rowNumber,3,1,1).setValues([[new Date()]]);
-    ws.getRange(rowNumber,8,1,1).setValues([["Completed"]]);
+    }
     
-    if(dataInfo.realShipPrice > 0){
-      ws.getRange(rowNumber,12,1,1).setValues([[dataInfo.realShipPrice]]);
+    function playAudio() {
+      var x = document.getElementById("myAudio"); 
+      x.play(); 
+    } 
+
+    function copy(toCopyID,objThis){
+      var txtToCopy = document.getElementById(toCopyID).value;
+      navigator.clipboard.writeText(txtToCopy);
+      objThis.innerHTML="";
+      objThis.innerHTML="<i class='bi bi-check'></i>";
+      objThis.classList.remove("btn-primary");
+      objThis.classList.add("btn-success");
+      
+      setTimeout(function(){
+          objThis.innerHTML="<i class='bi bi-clipboard'></i>";
+          objThis.classList.add("btn-primary");
+          objThis.classList.remove("btn-success");
+      },3000);
+
     }
 
-    //return value
-    var cData = ws.getRange(rowNumber,4,1,12).getValues();
-    var cusName = cData[0][0];
-    var paidStatus = cData[0][1];
-    var orderID = cData[0][2];
-    var shipId = cData[0][3];
-    var orderStatus = cData[0][4];
-    var prdName = cData[0][5];
-    var prdPrice = cData[0][6];
-    var shipPrice = cData[0][7];
-    var realShipPrice = cData[0][8];
+      function onScanSuccess(qrCodeMessage) {
+          document.getElementById('txtShipID').value = "";
+          document.getElementById('txtShipID').value = qrCodeMessage.toString().toUpperCase(); // put scan result to textbox
+          var shipID =  document.getElementById('txtShipID').value; 
+          var arrShipId = shipID.split(" ");
+          var RealshipPrice = document.getElementById('txtRealShipPrice').value;
+          var arrData = {
+            'shipId': arrShipId[0],
+            'realShipPrice':RealshipPrice
+          }        
+          showResutl(arrData);
+          successAlert();
+          
+          html5QrcodeScanner.puase();          
+          setTimeout(() => {
+          html5QrcodeScanner.resume();
+        }, 500);
+      }
 
-    //Logger.log(cusName+"-"+paidStatus+"-"+orderID+"-"+prdName+"-"+prdPrice+"-"+shipPrice+"-"+realShipPrice);
-    
-    return {cusName:cusName, orderID:orderID, prdName:prdName, prdPrice:prdPrice, shipPrice:shipPrice, realShipPrice:realShipPrice}
-  }
-
-}
-function updateRealShipPrice(DataInfo){
-  //DataInfo = {
-  //  'shipID': 'KERPU0063271298',
-  // 'RealShipPrice': 40
-  // }
-  var ss = SpreadsheetApp.openByUrl("https://docs.google.com/spreadsheets/d/1n0EtqLPEO59uC9nqQn03oWrJyP3vMOEYSVuFSwENj5g/edit#gid=676698352");
-  var ws = ss.getSheetByName("OrderInfo");
-  var data = ws.getRange(4,7,ws.getLastRow(),6).getValues();
-  var realShipPrice = DataInfo.RealShipPrice;
-  var NewshipID = (DataInfo.shipID).toString().toLowerCase();
-  
-  var shipIDList = data.map(function(r){return r[0].toString().toLowerCase();}); 
-  var posIndex = shipIDList.indexOf(NewshipID);
+      function onScanError(errorMessage) {
+        //handle scan error
+      }
 
 
-  if(posIndex <= -1){ // if not exist just return empty 
-  return {status:false, msg:"ບໍ່ພົບຂໍ້ມູນ"}   
- 
-  }else{ //update
+      html5QrcodeScanner.render(onScanSuccess, onScanError);
 
-    var rowNumber = posIndex ===-1 ? 0 : posIndex +4;   
+      function showScan(){     
+        
+        if($("#dvCamera").hasClass("d-none")){
+          $("#dvCamera").removeClass("d-none");        
+        }else{
+          $("#dvCamera").addClass("d-none");        
+        };
+       
+        //html5QrcodeScanner.clear();
+        //html5QrcodeScanner.render(onScanSuccess, onScanError);
+      }
 
-    ws.getRange(rowNumber,12,1,1).setValues([[realShipPrice]]);
-    
-    return {status:true, msg:""}
-  }
+      function showResutl(dataInfo){
+       
+        google.script.run.withSuccessHandler(function(res){
+        document.getElementById('txtCustomer').value = "";
+        document.getElementById('txtOrderID').value = "";
+        document.getElementById('txtProduct').value = "";
+        document.getElementById('prdInfo').innerHTML = "";
+        document.getElementById('prdInfo').innerHTML = "";
+        if(res){
+          
+          document.getElementById('txtCustomer').value = res.cusName;
+          document.getElementById('txtOrderID').value = res.orderID;
+          document.getElementById('txtProduct').value = res.prdName;
+          document.getElementById('txtShipPrice').value = res.shipPrice;
+          document.getElementById('RealShipPrice').innerHTML = "ຄ່າຂົນສົ່ງຕົວຈິ່ງ: "+res.realShipPrice;
+          $("#dvPrdInfo").removeClass("d-none");
+          document.getElementById('prdInfo').innerHTML = "ລາຄາ: "+res.prdPrice.toLocaleString(
+  undefined, { minimumFractionDigits: 2 })         
+        }
+        }).withFailureHandler(failed).scanQRcode(dataInfo);
+      }
 
-}
- 
+   function updateRealShipPrice(){
+    var DataInfo={};          
+    var shipID =  document.getElementById('txtShipID').value;
+    var RealShipPrice =  document.getElementById('txtRealShipPrice').value;
+
+    if(shipID=="" || RealShipPrice==""){
+        $('#dvUpdateInfo').removeClass("d-none").addClass("text-danger");
+        $("#updateInfo").html("");
+        $("#updateInfo").html("<br>ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ !");      
+        setTimeout(function(){
+          $('#dvUpdateInfo').addClass("d-none").removeClass("text-danger");
+          $("#updateInfo").html("");
+        },1000)
+      return;
+    }
+
+    DataInfo = {
+    'shipID': shipID,
+    'RealShipPrice': RealShipPrice
+    }
+      $('#dvLoading').removeClass("d-none");
+      google.script.run.withSuccessHandler(updateSuccess).withFailureHandler(updateFailed).updateRealShipPrice(DataInfo);
+
+   }
+      function failed(){
+        //alert("Save Failed");
+      }
+
+      function updateSuccess(){
+        $('#dvLoading').addClass("d-none");
+        $('#dvUpdateInfo').removeClass("d-none text-danger").addClass("text-success");
+        $("#updateInfo").html("");
+        $("#updateInfo").html("ບັນທຶກຂໍ້ມູນສໍາເລັດ !");
+        
+        setTimeout(function(){
+          $('#dvUpdateInfo').addClass("d-none").removeClass("text-success");
+          $("#updateInfo").html("");
+          
+        },1000);
+        //html5QrcodeScanner.render(onScanSuccess, onScanError);
+        //$("#dvCamera").removeClass("d-none");
+      }
+
+      function updateFailed(){
+        $('#dvLoading').addClass("d-none");
+        $('#dvUpdateInfo').removeClass("d-none text-success").addClass("text-danger");
+        $("#updateInfo").html("");
+        $("#updateInfo").html("ບັນທຶກຂໍ້ມູນລົ້ມເຫຼວ !");
+      }
+    </script>
+  </body>
+</html>
