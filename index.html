@@ -179,7 +179,7 @@ function showResult(records) {
   const n = records.length;
   return Swal.fire({
     icon: "success",
-    title: n > 1 ? `ຈຳນວນ: ${n} ລາຍການ` : "ຈຳນວນ 1 ລາຍການ",
+    title: n > 1 ? `ຄົ້ນພົບຈຳນວນ: ${n} ລາຍການ` : "ຄົ້ນພົບຈຳນວນ: 1 ລາຍການ",
     html: `<div class="rec-list"><div class="rec-box">${records.map(recordItem).join("")}</div></div>`,
     confirmButtonText: "OK",
     allowOutsideClick: false
@@ -222,7 +222,7 @@ async function onScanSuccess(decodedText) {
       await showNotFound(code);
     } else {
       fillForm(records);
-      showMsg(records.length > 1 ? `ພົບ: ${records.length} ລາຍການ` : "ພົບ: 1 ລາຍການ", "success");
+      showMsg(records.length > 1 ? `ຄົ້ນພົບ: ${records.length} ລາຍການ` : "ຄົ້ນພົບ: 1 ລາຍການ", "success");
       await showResult(records);
     }
   } catch (err) {
