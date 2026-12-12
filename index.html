@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/x-icon" href="./favicon.ico">
 <title>LazShop V.1</title>
-  
+
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
 <style>
   body { background:#ececec; font-family:"Noto Sans Lao","Noto Sans",system-ui,sans-serif; }
+  .swal2-popup { font-family:"Noto Sans Lao","Noto Sans",system-ui,sans-serif; }
   .app-card { max-width:520px; margin:16px auto; background:#fff; border-radius:18px;
               padding:20px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
   #reader { border:1px solid #bbb !important; border-radius:4px; }
@@ -21,6 +22,12 @@
   .btn-yellow:hover { background:#e6ac00; border-color:#e6ac00; }
   #msg { min-height:44px; }
   textarea { resize:vertical; }
+  .rec-list { max-height:55vh; overflow-y:auto; padding:0 2px; }
+  .rec-box { text-align:left; border:1px solid #dee2e6; border-radius:10px; padding:4px 14px;
+             margin:8px 0; line-height:1.7; font-size:.95rem; background:#fafafa; }
+  .rec-item { padding:10px 0; }
+  .rec-item + .rec-item { border-top:1px solid #ced4da; }
+  .rec-item b { font-weight:600; }
 </style>
 </head>
 <body>
@@ -92,12 +99,18 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
 <script>
 // ===================== CONFIG =====================
 const API_URL = "https://script.google.com/macros/s/AKfycbzcdwwsxFcl02GZ7OylJJmLVWfxuf6LMUCsD_QMvYtrRLyoBzZqe9z-0g9XF1gzmhw5/exec";
 
 // ===================== HELPERS =====================
 const $ = id => document.getElementById(id);
+
+function esc(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
 
 function showMsg(text, type) {           // type: success | danger | warning | info
   $("msg").innerHTML = text
@@ -111,12 +124,23 @@ async function api(payload) {
   return res.json();
 }
 
-function fillForm(d) {
-  $("prdPrice").value = d.prdPrice;
-  $("cusName").value  = d.cusName;
-  $("orderID").value  = d.orderID;
-  $("prdName").value  = d.prdName;
-  if (d.realShipPrice !== "-" && d.realShipPrice !== "") $("realShipPrice").value = d.realShipPrice;
+// Accepts the new { records: [...] } reply (also the old single-record reply)
+function getRecords(d) {
+  if (d && Array.isArray(d.records)) return d.records;
+  if (d && d.orderID && d.orderID !== "-") return [d];
+  return [];
+}
+
+// Every field shows all records in the same box, separated by commas
+function fillForm(records) {
+  const join = key => records.map(r => r[key]).join(", ");
+  $("prdPrice").value = join("prdPrice");
+  $("cusName").value  = join("cusName");
+  $("orderID").value  = join("orderID");
+  $("prdName").value  = join("prdName");
+
+  const real = records.map(r => r.realShipPrice).find(v => v !== "-" && v !== "" && v != null);
+  if (real !== undefined) $("realShipPrice").value = real;
 }
 
 function clearForm() {
@@ -139,6 +163,39 @@ document.addEventListener("click", function unlock() {
   document.removeEventListener("click", unlock);
 }, { once: true });
 
+// ===================== SWEETALERT =====================
+function recordItem(r) {
+  return `<div class="rec-item">
+    <div><b>ລູກຄ້າ:</b> ${esc(r.cusName)}</div>
+    <div><b>Order ID:</b> ${esc(r.orderID)}</div>
+    <div><b>ສິນຄ້າ:</b> ${esc(r.prdName)}</div>
+    <div><b>ລາຄາ:</b> ${esc(r.prdPrice)}</div>
+    <div><b>ຄ່າສົ່ງ:</b> ${esc(r.shipPrice)}</div>
+  </div>`;
+}
+
+// One card; records are listed top to bottom, separated by a line
+function showResult(records) {
+  const n = records.length;
+  return Swal.fire({
+    icon: "success",
+    title: n > 1 ? `ສຳເລັດ (Completed) ${n} ລາຍການ` : "ສຳເລັດ (Completed)",
+    html: `<div class="rec-list"><div class="rec-box">${records.map(recordItem).join("")}</div></div>`,
+    confirmButtonText: "OK",
+    allowOutsideClick: false
+  });
+}
+
+function showNotFound(code) {
+  return Swal.fire({
+    icon: "error",
+    title: "ບໍ່ພົບຂໍ້ມູນ",
+    text: code,
+    confirmButtonText: "OK",
+    allowOutsideClick: false
+  });
+}
+
 // ===================== SCAN =====================
 let busy = false;
 let lastCode = "", lastTime = 0;
@@ -153,31 +210,26 @@ async function onScanSuccess(decodedText) {
   try {
     const price = $("autoPrice").checked ? Number($("realShipPrice").value) || 0 : 0;
     const d = await api({ action: "scan", shipId: code, realShipPrice: price });
+    const records = getRecords(d);
 
     $("shipId").value = code;
     playBeep();
     if (navigator.vibrate) navigator.vibrate(120);
 
-    if (d.orderID === "-") {
+    if (records.length === 0) {
       clearForm(); $("shipId").value = code;
       showMsg("ບໍ່ພົບຂໍ້ມູນ: " + code, "danger");
-      setTimeout(() => alert("ບໍ່ພົບຂໍ້ມູນ\n" + code), 100);
+      await showNotFound(code);
     } else {
-      fillForm(d);
-      showMsg("ສຳເລັດ (Completed)", "success");
-      setTimeout(() => alert(
-        "ສຳເລັດ (Completed)\n\n" +
-        "ລູກຄ້າ: " + d.cusName + "\n" +
-        "Order ID: " + d.orderID + "\n" +
-        "ສິນຄ້າ: " + d.prdName + "\n" +
-        "ລາຄາ: " + d.prdPrice + "\n" +
-        "ຄ່າສົ່ງ: " + d.shipPrice
-      ), 100);
+      fillForm(records);
+      showMsg(records.length > 1 ? `ສຳເລັດ (Completed) ${records.length} ລາຍການ` : "ສຳເລັດ (Completed)", "success");
+      await showResult(records);
     }
   } catch (err) {
     showMsg("Error: " + err.message, "danger");
   } finally {
     busy = false;
+    lastTime = Date.now();   // start the repeat-ignore window after the popup is closed
   }
 }
 
