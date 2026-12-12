@@ -179,7 +179,7 @@ function showResult(records) {
   const n = records.length;
   return Swal.fire({
     icon: "success",
-    title: n > 1 ? `ສຳເລັດ (Completed) ${n} ລາຍການ` : "ສຳເລັດ (Completed)",
+    title: n > 1 ? `ຈຳນວນ: ${n} ລາຍການ` : "ຈຳນວນ 1 ລາຍການ",
     html: `<div class="rec-list"><div class="rec-box">${records.map(recordItem).join("")}</div></div>`,
     confirmButtonText: "OK",
     allowOutsideClick: false
