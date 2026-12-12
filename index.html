@@ -222,7 +222,7 @@ async function onScanSuccess(decodedText) {
       await showNotFound(code);
     } else {
       fillForm(records);
-      showMsg(records.length > 1 ? `ສຳເລັດ (Completed) ${records.length} ລາຍການ` : "ສຳເລັດ (Completed)", "success");
+      showMsg(records.length > 1 ? `ພົບ: ${records.length} ລາຍການ` : "ພົບ: 1 ລາຍການ", "success");
       await showResult(records);
     }
   } catch (err) {
