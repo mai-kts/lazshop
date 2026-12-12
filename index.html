@@ -1,0 +1,100 @@
+function doGet() {
+  return HtmlService.createTemplateFromFile("index").evaluate()
+  .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+  .setTitle("LazShop V.1")
+  .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function onEdit() {  
+  var ss = SpreadsheetApp.getActiveSheet();
+  var cell = ss.getActiveCell();
+  var rowIndx = cell.getRowIndex();
+  var colIndx = cell.getColumnIndex();
+  var dateTimeCell = ss.getRange(rowIndx, 2);
+  var completedCell = ss.getRange(rowIndx,3);
+  var colVal = ss.getRange(rowIndx,8).getValue();// Column will change
+
+  if(rowIndx > 1){ //Do something if not Header row
+      if (colIndx == 8) {   
+        if(colVal=="Ordered"){
+          dateTimeCell.setValue(new Date()).setNumberFormat("dd/MM/YY");
+        }else if(colVal=="Completed" || colVal=="Canceled"){
+          completedCell.setValue(new Date()).setNumberFormat("dd/MM/YY");          
+        }     
+      }
+  } // end check Header row
+}
+
+function scanQRcode(dataInfo){
+  //shipId="KERPU0063271298";
+  var ss = SpreadsheetApp.openByUrl("https://docs.google.com/spreadsheets/d/1n0EtqLPEO59uC9nqQn03oWrJyP3vMOEYSVuFSwENj5g/edit#gid=676698352");
+  var ws = ss.getSheetByName("OrderInfo");
+  var data = ws.getRange(4,4,ws.getLastRow(),4).getValues();
+  var NewshipID = (dataInfo.shipId).toString().toLowerCase();
+  //var realShipPrice = dataInfo.realShipPrice;
+  
+  var shipIDList = data.map(function(r){return r[3].toString().toLowerCase();}); 
+  var posIndex = shipIDList.indexOf(NewshipID);
+
+  if(posIndex <= -1){ // if not exist just return empty 
+  return {cusName:"-", orderID:"-", prdName:"-", prdPrice:"-", shipPrice:"-"}
+   
+ 
+  }else{ // Return Info
+
+    var rowNumber = posIndex ===-1 ? 0 : posIndex +4;
+    //update 
+    ws.getRange(rowNumber,3,1,1).setValues([[new Date()]]);
+    ws.getRange(rowNumber,8,1,1).setValues([["Completed"]]);
+    
+    if(dataInfo.realShipPrice > 0){
+      ws.getRange(rowNumber,12,1,1).setValues([[dataInfo.realShipPrice]]);
+    }
+
+    //return value
+    var cData = ws.getRange(rowNumber,4,1,12).getValues();
+    var cusName = cData[0][0];
+    var paidStatus = cData[0][1];
+    var orderID = cData[0][2];
+    var shipId = cData[0][3];
+    var orderStatus = cData[0][4];
+    var prdName = cData[0][5];
+    var prdPrice = cData[0][6];
+    var shipPrice = cData[0][7];
+    var realShipPrice = cData[0][8];
+
+    //Logger.log(cusName+"-"+paidStatus+"-"+orderID+"-"+prdName+"-"+prdPrice+"-"+shipPrice+"-"+realShipPrice);
+    
+    return {cusName:cusName, orderID:orderID, prdName:prdName, prdPrice:prdPrice, shipPrice:shipPrice, realShipPrice:realShipPrice}
+  }
+
+}
+function updateRealShipPrice(DataInfo){
+  //DataInfo = {
+  //  'shipID': 'KERPU0063271298',
+  // 'RealShipPrice': 40
+  // }
+  var ss = SpreadsheetApp.openByUrl("https://docs.google.com/spreadsheets/d/1n0EtqLPEO59uC9nqQn03oWrJyP3vMOEYSVuFSwENj5g/edit#gid=676698352");
+  var ws = ss.getSheetByName("OrderInfo");
+  var data = ws.getRange(4,7,ws.getLastRow(),6).getValues();
+  var realShipPrice = DataInfo.RealShipPrice;
+  var NewshipID = (DataInfo.shipID).toString().toLowerCase();
+  
+  var shipIDList = data.map(function(r){return r[0].toString().toLowerCase();}); 
+  var posIndex = shipIDList.indexOf(NewshipID);
+
+
+  if(posIndex <= -1){ // if not exist just return empty 
+  return {status:false, msg:"ບໍ່ພົບຂໍ້ມູນ"}   
+ 
+  }else{ //update
+
+    var rowNumber = posIndex ===-1 ? 0 : posIndex +4;   
+
+    ws.getRange(rowNumber,12,1,1).setValues([[realShipPrice]]);
+    
+    return {status:true, msg:""}
+  }
+
+}
+ 
