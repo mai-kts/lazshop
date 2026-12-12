@@ -1,278 +1,196 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <base target="_top">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.0-beta1/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.8.3/font/bootstrap-icons.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.23/dist/sweetalert2.min.css">
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.2/dist/umd/popper.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.min.js"></script>
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.23/dist/sweetalert2.all.min.js"></script>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LazShop V.1</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;700;800&display=swap");
-.la-noto {
-  font-family: "Noto Sans Lao", sans-serif;
-}</style>
-  </head>
-  <body class="la-noto">
-    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+  body { background:#ececec; font-family:"Noto Sans Lao","Noto Sans",system-ui,sans-serif; }
+  .app-card { max-width:520px; margin:16px auto; background:#fff; border-radius:18px;
+              padding:20px; box-shadow:0 8px 24px rgba(0,0,0,.12); }
+  #reader { border:1px solid #bbb !important; border-radius:4px; }
+  .input-group-text { width:40px; justify-content:center; }
+  .btn-copy { width:42px; }
+  .btn-yellow { background:#ffc107; border-color:#ffc107; }
+  .btn-yellow:hover { background:#e6ac00; border-color:#e6ac00; }
+  #msg { min-height:44px; }
+  textarea { resize:vertical; }
+</style>
+</head>
+<body>
 
-    <div class="container-fuild la-noto" style="background-color:#ededed">
-        <section class="min-vh-100 d-flex justify-content-center align-items-center">
-            <div class="card shadow rounded-4" style="width: 30rem;">
-                <div class="card-header bg-primary text-center text-white p-2 d-none">
-                    <h4 class="fw-bold">ສະແກນ QR Code ເລກຂົນສົ່ງ</h4>
-                </div>
-                <div class="card-body p-1">
-                   
-                        <div class="form-group m-2 p-2" id="dvCamera">
-                           <div id="reader"></div>
-                        </div>
+<div class="app-card">
 
-                        <div class="form-group m-1">                          
-                          <div class="input-group">
-                            <span class="input-group-text px-1"><i class="bi bi-cash"></i></span>
-                            <input type="text" id="txtShipPrice" class="form-control" title="ຄ່າຂົນສົ່ງ"><button onclick="showScan();" id="btnUpdate" class="btn btn-warning"><i class="bi bi-window-stack"></i></button>
-                          </div>
-                        </div>
+  <!-- Status message -->
+  <div id="msg"></div>
 
-                        <div class="form-group m-1">                          
-                          <div class="input-group">
-                            <span class="input-group-text px-1"><i class="bi bi-person-fill"></i></span>
-                           <input type="text" id="txtCustomer" class="form-control" title="ລູກຄ້າ"><button onclick="copy('txtCustomer',this);" id="btnCustomer" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
-                          </div>
-                        </div>
+  <!-- Camera scanner -->
+  <div id="reader"></div>
 
-                        <div class="form-group m-1">
-                          <div class="input-group">
-                             <span class="input-group-text px-1"><i class="bi bi-receipt"></i></span>
-                            <input type="text" id="txtOrderID" class="form-control" title="ເລກຄໍາສັ່ງຊື້"><button onclick="copy('txtOrderID',this);" id="btnOrderID" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
-                          </div>
-                        </div>
-
-                        <div class="form-group m-1">                          
-                          <div class="input-group">
-                            <span class="input-group-text px-1"><i class="bi bi-truck"></i></span>
-                            <input type="text" id="txtShipID" class="form-control" title="ເລກຂົນສົ່ງ"><button onclick="copy('txtShipID',this);" id="btnShipID" class="btn btn-primary"><i class="bi bi-clipboard"></i></button>
-                          </div>
-                        </div>
-                        
-                        <div class="form-group m-1">                          
-                          <div class="input-group">
-                            <span class="input-group-text px-1"><i class="bi bi-cash-coin"></i></span>
-                            <input type="number" min="0" id="txtRealShipPrice" value="0" onchange="swtchPrice();" class="form-control" title="ຄ່າຂົນສົ່ງຕົວຈິງ">
-                            
-                            <div class="form-check form-switch fs-1 pl-2 d-flex justify-content-center">
-                              <input class="form-check-input my-auto" type="checkbox" role="switch" id="swtchShipPrice" onclick="swtchPrice();">
-                              <label class="form-check-label" for="swtchShipPrice"></label>
-                            </div>
-
-                            <button onclick="updateRealShipPrice();" id="btnUpdate" class="btn btn-warning w-25">
-                              <i class="bi bi-save fs-5"></i>
-                            </button>
-                          </div>
-                        </div>
-
-                        <div class="form-group m-1 p-1" id="dvRealShipPrice">
-                          <span id="RealShipPrice" class="fw-bold"></span>
-                        </div>
-                        <div class="form-group m-1 p-1 d-none" id="dvPrdInfo">
-                          <span id="prdInfo" class="fw-bold"></span>
-                        </div>
-
-                        <div class="form-group m-1 p-1 text-center d-none" id="dvLoading">                          
-                          <button class="btn btn-danger" type="button" disabled>
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            Loading...
-                          </button>                          
-                        </div>
-                        
-                        <div class="form-group m-1 p-1 text-center d-none" id="dvUpdateInfo">                          
-                          <span id="updateInfo" class="fw-bold"></span>
-                        </div>
-
-                        <div class="form-group m-1 p-1">
-                          <label>ສິນຄ້າ</label>
-                           <textarea id="txtProduct" class="form-control"></textarea>
-                        </div>
-
-                        <audio id="myAudio">
-                          <source src="https://docs.google.com/uc?export=download&id=17X-nBsNEZ8xVnHEkulkRUiM5GEHaYhVt" type="audio/mp3">
-                        </audio>
-                      
-                </div>
-            </div>
-        </section>
+  <div class="mt-3">
+    <!-- Product price -->
+    <div class="input-group mb-2">
+      <span class="input-group-text"><i class="bi bi-cash"></i></span>
+      <input id="prdPrice" type="text" class="form-control" readonly>
+      <button class="btn btn-yellow btn-copy" type="button" data-copy="prdPrice" title="Copy">
+        <i class="bi bi-window-stack"></i>
+      </button>
     </div>
 
-    <script type="text/javascript">
-    function successAlert() {
-      Swal.fire({
-        icon: "success",
-        title: "ສະແກນ ສຳເລັດ",
-        timer: 1500,
-      });
+    <!-- Customer name -->
+    <div class="input-group mb-2">
+      <span class="input-group-text"><i class="bi bi-person-fill"></i></span>
+      <input id="cusName" type="text" class="form-control" readonly>
+      <button class="btn btn-primary btn-copy" type="button" data-copy="cusName" title="Copy">
+        <i class="bi bi-clipboard"></i>
+      </button>
+    </div>
+
+    <!-- Order ID -->
+    <div class="input-group mb-2">
+      <span class="input-group-text"><i class="bi bi-card-list"></i></span>
+      <input id="orderID" type="text" class="form-control" readonly>
+      <button class="btn btn-primary btn-copy" type="button" data-copy="orderID" title="Copy">
+        <i class="bi bi-clipboard"></i>
+      </button>
+    </div>
+
+    <!-- Shipping ID -->
+    <div class="input-group mb-2">
+      <span class="input-group-text"><i class="bi bi-truck"></i></span>
+      <input id="shipId" type="text" class="form-control" readonly>
+      <button class="btn btn-primary btn-copy" type="button" data-copy="shipId" title="Copy">
+        <i class="bi bi-clipboard"></i>
+      </button>
+    </div>
+
+    <!-- Real shipping price -->
+    <div class="d-flex gap-2 align-items-center mb-3">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-currency-exchange"></i></span>
+        <input id="realShipPrice" type="number" inputmode="decimal" class="form-control" value="0" min="0">
+      </div>
+      <div class="form-check form-switch m-0" title="Send this price together with each scan">
+        <input class="form-check-input" type="checkbox" role="switch" id="autoPrice"
+               style="width:3.2em;height:1.7em;cursor:pointer;">
+      </div>
+      <button id="btnSave" class="btn btn-warning flex-grow-1" type="button" title="Save real shipping price">
+        <i class="bi bi-box-arrow-in-down fs-5"></i>
+      </button>
+    </div>
+
+    <!-- Product name -->
+    <label for="prdName" class="form-label">ສິນຄ້າ</label>
+    <textarea id="prdName" class="form-control" rows="3" readonly></textarea>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+// ===================== CONFIG =====================
+const API_URL = "https://script.google.com/macros/s/AKfycbzcdwwsxFcl02GZ7OylJJmLVWfxuf6LMUCsD_QMvYtrRLyoBzZqe9z-0g9XF1gzmhw5/exec";
+
+// ===================== HELPERS =====================
+const $ = id => document.getElementById(id);
+
+function showMsg(text, type) {           // type: success | danger | warning | info
+  $("msg").innerHTML = text
+    ? `<div class="alert alert-${type} py-2 mb-2">${text}</div>` : "";
+}
+
+// POST as text/plain (no Content-Type header set) so the browser skips the CORS preflight
+async function api(payload) {
+  const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+function fillForm(d) {
+  $("prdPrice").value = d.prdPrice;
+  $("cusName").value  = d.cusName;
+  $("orderID").value  = d.orderID;
+  $("prdName").value  = d.prdName;
+  if (d.realShipPrice !== "-" && d.realShipPrice !== "") $("realShipPrice").value = d.realShipPrice;
+}
+
+function clearForm() {
+  ["prdPrice","cusName","orderID","shipId","prdName"].forEach(i => $(i).value = "");
+}
+
+// ===================== SCAN =====================
+let busy = false;
+let lastCode = "", lastTime = 0;
+
+async function onScanSuccess(decodedText) {
+  const code = decodedText.trim();
+  const now = Date.now();
+  if (busy || (code === lastCode && now - lastTime < 4000)) return;  // ignore repeats
+  busy = true; lastCode = code; lastTime = now;
+
+  showMsg("ກຳລັງຄົ້ນຫາ...", "info");
+  try {
+    const price = $("autoPrice").checked ? Number($("realShipPrice").value) || 0 : 0;
+    const d = await api({ action: "scan", shipId: code, realShipPrice: price });
+
+    $("shipId").value = code;
+    if (d.orderID === "-") {
+      clearForm(); $("shipId").value = code;
+      showMsg("ບໍ່ພົບຂໍ້ມູນ: " + code, "danger");
+    } else {
+      fillForm(d);
+      showMsg("ສຳເລັດ (Completed)", "success");
     }
-    var html5QrcodeScanner = new Html5QrcodeScanner("reader", { fps: 10, qrbox: 250});
-    function swtchPrice() {
-      if ($("#swtchShipPrice").is(":checked")) {
-        var val =  $("#txtRealShipPrice").val();
-        if(val <= 0 || val == ""){
-          $('#dvUpdateInfo').removeClass("d-none").addClass("text-danger");
-          $("#updateInfo").html("");
-          $("#updateInfo").html("<br>ກະລຸນາປ້ອນຄ່າຂົນສົ່ງ !");      
-          setTimeout(function(){
-            $('#dvUpdateInfo').addClass("d-none").removeClass("text-danger");
-            $("#updateInfo").html("");
-          },1000);
+    if (navigator.vibrate) navigator.vibrate(120);
+  } catch (err) {
+    showMsg("Error: " + err.message, "danger");
+  } finally {
+    busy = false;
+  }
+}
 
-          $('#swtchShipPrice').prop('checked', false);
-          $("#txtRealShipPrice").focus();
-        }else{
+const scanner = new Html5QrcodeScanner("reader", {
+  fps: 10,
+  qrbox: { width: 250, height: 250 },
+  rememberLastUsedCamera: true,
+  supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA, Html5QrcodeScanType.SCAN_TYPE_FILE]
+}, false);
+scanner.render(onScanSuccess, () => {});
 
-          $('#dvUpdateInfo').removeClass("d-none").addClass("text-warning");
-          $("#updateInfo").html("");
-          $("#updateInfo").html("<br>ຕັ້ງເປັນຄ່າເລີ່ມຕົ້ນແລ້ວ !");      
-          setTimeout(function(){
-            $('#dvUpdateInfo').addClass("d-none").removeClass("text-warning");
-            $("#updateInfo").html("");
-          },1000);
+// ===================== SAVE REAL SHIP PRICE =====================
+$("btnSave").addEventListener("click", async () => {
+  const shipId = $("shipId").value.trim();
+  const price  = Number($("realShipPrice").value);
+  if (!shipId) return showMsg("ກະລຸນາສະແກນກ່ອນ", "warning");
+  if (isNaN(price)) return showMsg("ລາຄາບໍ່ຖືກຕ້ອງ", "warning");
 
-        }  
-      }
-    }
-    
-    function playAudio() {
-      var x = document.getElementById("myAudio"); 
-      x.play(); 
-    } 
+  $("btnSave").disabled = true;
+  try {
+    const r = await api({ action: "updateShipPrice", shipId: shipId, realShipPrice: price });
+    showMsg(r.status ? "ບັນທຶກແລ້ວ" : (r.msg || "Error"), r.status ? "success" : "danger");
+  } catch (err) {
+    showMsg("Error: " + err.message, "danger");
+  } finally {
+    $("btnSave").disabled = false;
+  }
+});
 
-    function copy(toCopyID,objThis){
-      var txtToCopy = document.getElementById(toCopyID).value;
-      navigator.clipboard.writeText(txtToCopy);
-      objThis.innerHTML="";
-      objThis.innerHTML="<i class='bi bi-check'></i>";
-      objThis.classList.remove("btn-primary");
-      objThis.classList.add("btn-success");
-      
-      setTimeout(function(){
-          objThis.innerHTML="<i class='bi bi-clipboard'></i>";
-          objThis.classList.add("btn-primary");
-          objThis.classList.remove("btn-success");
-      },3000);
-
-    }
-
-      function onScanSuccess(qrCodeMessage) {
-          document.getElementById('txtShipID').value = "";
-          document.getElementById('txtShipID').value = qrCodeMessage.toString().toUpperCase(); // put scan result to textbox
-          var shipID =  document.getElementById('txtShipID').value; 
-          var arrShipId = shipID.split(" ");
-          var RealshipPrice = document.getElementById('txtRealShipPrice').value;
-          var arrData = {
-            'shipId': arrShipId[0],
-            'realShipPrice':RealshipPrice
-          }        
-          showResutl(arrData);
-          successAlert();
-          
-          html5QrcodeScanner.puase();          
-          setTimeout(() => {
-          html5QrcodeScanner.resume();
-        }, 500);
-      }
-
-      function onScanError(errorMessage) {
-        //handle scan error
-      }
-
-
-      html5QrcodeScanner.render(onScanSuccess, onScanError);
-
-      function showScan(){     
-        
-        if($("#dvCamera").hasClass("d-none")){
-          $("#dvCamera").removeClass("d-none");        
-        }else{
-          $("#dvCamera").addClass("d-none");        
-        };
-       
-        //html5QrcodeScanner.clear();
-        //html5QrcodeScanner.render(onScanSuccess, onScanError);
-      }
-
-      function showResutl(dataInfo){
-       
-        google.script.run.withSuccessHandler(function(res){
-        document.getElementById('txtCustomer').value = "";
-        document.getElementById('txtOrderID').value = "";
-        document.getElementById('txtProduct').value = "";
-        document.getElementById('prdInfo').innerHTML = "";
-        document.getElementById('prdInfo').innerHTML = "";
-        if(res){
-          
-          document.getElementById('txtCustomer').value = res.cusName;
-          document.getElementById('txtOrderID').value = res.orderID;
-          document.getElementById('txtProduct').value = res.prdName;
-          document.getElementById('txtShipPrice').value = res.shipPrice;
-          document.getElementById('RealShipPrice').innerHTML = "ຄ່າຂົນສົ່ງຕົວຈິ່ງ: "+res.realShipPrice;
-          $("#dvPrdInfo").removeClass("d-none");
-          document.getElementById('prdInfo').innerHTML = "ລາຄາ: "+res.prdPrice.toLocaleString(
-  undefined, { minimumFractionDigits: 2 })         
-        }
-        }).withFailureHandler(failed).scanQRcode(dataInfo);
-      }
-
-   function updateRealShipPrice(){
-    var DataInfo={};          
-    var shipID =  document.getElementById('txtShipID').value;
-    var RealShipPrice =  document.getElementById('txtRealShipPrice').value;
-
-    if(shipID=="" || RealShipPrice==""){
-        $('#dvUpdateInfo').removeClass("d-none").addClass("text-danger");
-        $("#updateInfo").html("");
-        $("#updateInfo").html("<br>ກະລຸນາປ້ອນຂໍ້ມູນໃຫ້ຄົບຖ້ວນ !");      
-        setTimeout(function(){
-          $('#dvUpdateInfo').addClass("d-none").removeClass("text-danger");
-          $("#updateInfo").html("");
-        },1000)
-      return;
-    }
-
-    DataInfo = {
-    'shipID': shipID,
-    'RealShipPrice': RealShipPrice
-    }
-      $('#dvLoading').removeClass("d-none");
-      google.script.run.withSuccessHandler(updateSuccess).withFailureHandler(updateFailed).updateRealShipPrice(DataInfo);
-
-   }
-      function failed(){
-        //alert("Save Failed");
-      }
-
-      function updateSuccess(){
-        $('#dvLoading').addClass("d-none");
-        $('#dvUpdateInfo').removeClass("d-none text-danger").addClass("text-success");
-        $("#updateInfo").html("");
-        $("#updateInfo").html("ບັນທຶກຂໍ້ມູນສໍາເລັດ !");
-        
-        setTimeout(function(){
-          $('#dvUpdateInfo').addClass("d-none").removeClass("text-success");
-          $("#updateInfo").html("");
-          
-        },1000);
-        //html5QrcodeScanner.render(onScanSuccess, onScanError);
-        //$("#dvCamera").removeClass("d-none");
-      }
-
-      function updateFailed(){
-        $('#dvLoading').addClass("d-none");
-        $('#dvUpdateInfo').removeClass("d-none text-success").addClass("text-danger");
-        $("#updateInfo").html("");
-        $("#updateInfo").html("ບັນທຶກຂໍ້ມູນລົ້ມເຫຼວ !");
-      }
-    </script>
-  </body>
+// ===================== COPY BUTTONS =====================
+document.querySelectorAll("[data-copy]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    const val = $(btn.dataset.copy).value;
+    if (!val) return;
+    try { await navigator.clipboard.writeText(val); }
+    catch (e) { const el = $(btn.dataset.copy); el.select(); document.execCommand("copy"); }
+    const icon = btn.querySelector("i"), old = icon.className;
+    icon.className = "bi bi-check2";
+    setTimeout(() => icon.className = old, 800);
+  });
+});
+</script>
+</body>
 </html>
